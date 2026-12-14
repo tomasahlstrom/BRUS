@@ -1,0 +1,43 @@
+const {createCanvas,GlobalFonts}=require('@napi-rs/canvas');
+const fs=require('fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const html=fs.readFileSync('BRUS-06.06.html','utf8');
+const code=html.split('<script>')[1].split('</script>')[0];
+const style=html.split('<style>')[1].split('</style>')[0];
+assert.equal((style.match(/{/g)||[]).length,(style.match(/}/g)||[]).length);
+assert.ok(!/(ROOM_ART|MAP_ART|PREVIEW_CODE|ART_CSS|REFERENCE_CSS|FONT_GOES_HERE|https?:\/\/)/.test(html));
+assert.equal((html.match(/id="bearing-/g)||[]).length,2);
+assert.equal((html.match(/<meter /g)||[]).length,2);
+const node=()=>({style:{setProperty(k,v){this[k]=v}},classList:{add(k){this[k]=true}},focus(){},addEventListener(k,fn){this[k]=fn},getBoundingClientRect(){return{left:0,top:0,width:90,height:90}},setPointerCapture(){},hasPointerCapture(){return true}});
+const create=()=>{let a=createCanvas(100,100);a.focus=()=>{};return a};
+const inputs=[305,125].map(value=>{const el=node(),children={meter:node(),output:node(),'.locator-dial':node()};el.value=value;el.parentElement={querySelector:k=>children[k]};return el});
+const panel={...node(),open:false,showModal(){this.open=true},close(){this.open=false;this.onclose()}};
+const world=create(),map=createCanvas(360,186),els={'#world':world,'.locator-crt canvas':map,'#signal-locator':panel,'#locator-thought':{hidden:true},'.locator-result':{hidden:true}};
+let stepFrame,now=0;
+const sandbox={window:node(),document:{createElement:create,querySelector:k=>els[k]??(els[k]=node()),querySelectorAll:()=>inputs},innerWidth:1280,innerHeight:720,performance:{now:()=>now},requestAnimationFrame:fn=>stepFrame=fn};
+const ctx=vm.createContext(sandbox);
+vm.runInContext(code,ctx);
+const run=s=>vm.runInContext(s,ctx);
+const frame=(dt=32)=>{now+=dt;stepFrame(now)};
+const save=(n,c=world)=>assert.ok(c.toBuffer('image/png').length>0,n);
+frame(1176);save('start');els['#stairs'].onclick();frame();save('steps');
+assert.equal(run('x'),16);sandbox.window.keydown({key:'d',preventDefault(){}});
+for(let i=0;i<12;i++)frame(50);
+sandbox.window.keyup({key:'d'});assert.ok(run('x')>35);els['#racks'].onclick();frame();assert.equal(run('x'),316);save('racks-live');
+run('jump(501)');frame();save('instrument');
+world.onpointerdown({clientX:run('(523-cx)*unit'),clientY:run('(84-cy)*unit')});
+for(let i=0;i<21;i++)frame(40);
+assert.ok(panel.open);assert.equal(run('locked'),false);assert.deepEqual([...run('bearings')],[305,125]);save('default-map',map);
+let goals=[...run('goals')];console.log('map bearings',goals);
+inputs[0].value=goals[0];inputs[0].input();frame();assert.equal(run('locked'),false);
+panel.close();frame();els['#jump'].onclick();frame();assert.equal(run('bearings[0]'),goals[0]);assert.equal(run('locked'),false);
+const a=goals[1]*Math.PI/180;
+inputs[1].parentElement.querySelector('.locator-dial').onpointerdown({pointerId:1,clientX:45+40*Math.sin(a),clientY:45-40*Math.cos(a)});
+assert.ok(run('locked'));frame(1999);assert.equal(els['#locator-thought'].hidden,true);assert.equal(els['.locator-result'].hidden,false);frame(45);assert.equal(els['#locator-thought'].hidden,false);
+assert.ok(inputs.every(i=>i.disabled&&i.parentElement.querySelector('meter').value===1));save('locked-map',map);
+panel.close();frame();els['#jump'].onclick();assert.ok(run('locked'));panel.close();
+for(const [width,height,dpr] of [[390,844,3],[1280,720,1],[1920,1080,1],[844,390,2],[1700,920,2]]){
+ sandbox.innerWidth=width;sandbox.innerHeight=height;sandbox.window.devicePixelRatio=dpr;sandbox.window.resize();frame();assert.ok(run('sw')>123);
+ assert.ok(run('cx <= x && x < cx+sw && cy < BasementArt.floor(x) && BasementArt.floor(x) < cy+sh'));
+}
+console.log('PASS • Offline Canvas tests: movement, shortcuts, click, Close, revisit, both tuning methods, meters, lock, 2s delay, 5 canvas sizes. No DOM layout engine.');
+
