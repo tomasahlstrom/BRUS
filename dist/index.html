@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#091317">
+<title>BRUS · Relay Station</title>
+<link rel="stylesheet" href="style.css">
+<script src="atmosphere.js" defer></script>
+<script src="trail.js" defer></script>
+<script src="exterior.js" defer></script>
+<script src="soundscape.js" defer></script>
+<script src="intro.js" defer></script>
+<script src="tunnel-art.js" defer></script>
+<script src="tunnel.js" defer></script>
+<script src="station-synth.js" defer></script>
+<script src="station-art.js" defer></script>
+<script src="station-room.js" defer></script>
+<script src="signal-locator.js" defer></script>
+<script src="basement.js" defer></script>
+<script src="workshop-synth.js" defer></script>
+<script src="workshop-art.js" defer></script>
+<script src="workshop.js" defer></script>
+<script src="machine-art.js" defer></script>
+<script src="modular-signal.js" defer></script>
+<script src="modular.js" defer></script>
+<script src="reunion.js" defer></script>
+<script src="machine-room.js" defer></script>
+<script src="john.js" defer></script>
+<script src="scene.js" defer></script>
+</head>
+<body>
+<section id="intro" aria-label="John’s voicemail">
+  <div class="intro-frame">
+    <canvas id="intro-phone" width="52" height="84" aria-hidden="true"></canvas>
+    <p id="intro-caption" lang="en" aria-hidden="true"></p>
+    <p id="intro-spoken" lang="en" class="sr-only" aria-live="polite"></p>
+    <div class="intro-actions"><button id="intro-sound" hidden>Start the game</button><button id="intro-skip">Skip intro</button></div>
+    <button id="intro-machine" type="button">Jump to Ralph’s Machine Room</button>
+    <button id="intro-tunnel" type="button">Jump to tunnel</button>
+    <button id="intro-radio" type="button">Jump to radio station</button>
+    <button id="intro-basement" type="button">Jump to basement</button>
+    <button id="intro-workshop" type="button">Jump to workshop</button>
+    <button id="intro-distress" type="button">Jump to The Distress Call</button>
+    <button id="intro-station" hidden>Jump to station exterior</button>
+  </div>
+</section>
+<main inert>
+  <canvas aria-label="A deserted turnaround and a path to the relay station" tabindex="0"></canvas>
+  <header><div><h1>BRUS</h1><p>Relay Station</p></div></header>
+  <div id="machine-shortcuts" hidden>
+    <button id="response-jump" type="button">Jump to The Response</button>
+    <button id="synth-jump" type="button">Jump to Modular Synth</button>
+    <button id="awakening-jump" type="button">Jump to Awakening</button>
+  </div>
+  <dialog id="modular" aria-label="BRUS modular synthesizer">
+    <div id="modular-rack">
+      <canvas width="1440" height="966" aria-hidden="true"></canvas>
+      <output class="sr-only" aria-live="polite"></output>
+    </div>
+  </dialog>
+  <dialog id="reading" aria-labelledby="sign-title" aria-describedby="sign-text">
+    <div class="sign-plaque">
+      <canvas id="sign-wood" aria-hidden="true"></canvas>
+      <div class="sign-heading">
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges">
+          <path class="owl" fill-rule="evenodd" d="M1 1h2v2h10V1h2v10h-2v2h-2v2H5v-2H3v-2H1ZM3 5v4h4V5ZM9 5v4h4V5ZM7 10v2h2v-2ZM5 6h1v2H5Zm5 0h1v2h-1Z"/>
+          <path class="drop" fill-rule="evenodd" d="M7 1h2v2h1v2h1v1h1v2h1v5h-2v2H5v-2H3V8h1V6h1V5h1V3h1ZM5 9v3h1v1h2v-2H7V9Z"/>
+          <path class="guide" d="M8 1h2v2h2v2h2v2h2v2h-2v2h-2v2h-2v2H8v-3h2v-2H0V6h10V4H8Z"/>
+          <path class="heritage" fill-rule="evenodd" d="M2 0h2v2H2v6h2v2H2V8H0V2h2Zm10 0h2v2h2v6h-2v2h-2V8h2V2h-2ZM4 3h1v4H4Zm7 0h1v4h-1ZM6 3h4v4H9l4 9h-2l-1-2H6l-1 2H3l4-9H6Zm2 6-1 3h2Z"/>
+          <path class="warning" fill-rule="evenodd" d="M7 1h2v2h1v2h1v2h1v2h1v2h1v2h1v2H1v-2h1v-2h1V9h1V7h1V5h1V3h1Zm0 5v5h2V6Zm0 6v2h2v-2Z"/>
+          <path class="danger" fill-rule="evenodd" d="M4 0h8v1h2v1h1v2h1v8h-1v2h-1v1h-2v1H4v-1H2v-1H1v-2H0V4h1V2h1V1h2ZM3 6v4h10V6Z"/>
+        </svg>
+        <h2 id="sign-title"></h2>
+      </div>
+      <p id="sign-text"></p>
+    </div>
+    <form method="dialog"><button autofocus>Close</button></form>
+  </dialog>
+  <dialog id="notebook" aria-label="Experiment #278 notebook">
+    <img src="art/experiment-278.webp" width="1536" height="1024"
+      alt="An open notebook. Experiment #278, Bureau of Research on Unpredictable Sounds. Failed. The receiver responds to certain rhythmic patterns. Do not repeat.">
+    <div class="notebook-controls">
+      <p role="status" aria-atomic="true"></p>
+      <button type="button">Close notebook</button>
+    </div>
+  </dialog>
+  <dialog id="keypad" class="interaction" aria-labelledby="keypad-title">
+    <form>
+      <h2 id="keypad-title">Enter 4-digit code</h2>
+      <output aria-label="Code entered" aria-live="polite">····</output>
+      <div class="keypad-grid">
+        <button type="button" data-digit="1" autofocus>1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button>
+        <button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button>
+        <button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button>
+        <button type="button" data-clear>Clear</button><button type="button" data-digit="0">0</button><button type="submit">Enter</button>
+      </div>
+      <button type="button" class="keypad-back">Back</button>
+    </form>
+  </dialog>
+  <dialog id="hatch-confirm" class="interaction" aria-labelledby="hatch-title">
+    <h2 id="hatch-title">Open the hatch and enter?</h2>
+    <form method="dialog"><button value="no" autofocus>No</button><button value="yes">Yes</button></form>
+  </dialog>
+  <dialog id="tunnel-exit" class="interaction" aria-labelledby="tunnel-exit-title">
+    <h2 id="tunnel-exit-title">Leave the tunnel?</h2>
+    <form method="dialog"><button value="no" autofocus>No</button><button value="yes">Yes</button></form>
+  </dialog>
+  <div id="game-tools" hidden>
+    <button type="button" data-station-use hidden></button>
+    <button type="button" id="locator-use" hidden>Use signal locator</button>
+    <button type="button" id="basement-door-use" hidden>Open door</button>
+    <button type="button" id="basement-poster-use" hidden>Take rhythm poster</button>
+    <button id="workshop-use" type="button" hidden></button>
+    <button id="workshop-clues" type="button" hidden>Workshop notes</button>
+    <button id="notebook-toggle" type="button" hidden>Notebook</button>
+  </div>
+  <dialog id="station-panel" aria-label="Radio station controls and clues">
+    <div class="station-panel-head">
+      <nav class="station-tabs" aria-label="Bench references">
+        <button type="button" data-station-tab="notebook" aria-pressed="false">Notebook</button>
+        <button type="button" data-station-tab="poster" aria-pressed="false" hidden>Poster</button>
+      </nav>
+      <button type="button" data-station-close>Return to room</button>
+    </div>
+    <section data-station-view="synth">
+      <div class="station-panel-title">
+        <div class="station-name"><span aria-hidden="true">BRUS</span><h2>Experiment 278</h2></div>
+        <div class="station-indicators" aria-hidden="true">
+          <canvas id="station-meters" width="132" height="34"></canvas>
+          <div><span>Rhythm</span><span>Tone</span></div>
+        </div>
+        <div class="station-transport"><span class="station-tempo"><b>100</b> BPM</span><button type="button" data-station-play aria-pressed="false">Play</button></div>
+      </div>
+      <div class="station-bezel">
+        <div id="station-sequence" aria-label="16-step sequencer"></div>
+      </div>
+      <div class="station-signal"><span data-station-signal aria-hidden="true"></span> RECEIVER<i aria-hidden="true"></i><b>16 STEP SEQUENCER</b></div>
+    </section>
+    <section data-station-view="notebook" hidden>
+      <div class="station-sheet">
+        <h2>Notebook · Pattern A</h2>
+        <p>Experiment #278 · R. H.</p>
+        <div id="station-notebook-grid"></div>
+        <p>At 100 BPM the signal is stable.</p>
+      </div>
+    </section>
+    <section data-station-view="poster" hidden>
+      <div class="station-sheet station-poster">
+        <h2>Receiver · Pattern B</h2>
+        <div id="station-poster-grid"></div>
+        <p>Add these steps to Pattern A, track by track.</p>
+      </div>
+    </section>
+    <section data-station-view="door" hidden>
+      <h2>Exit door</h2>
+      <p>Locked. The bolt won’t move.</p>
+    </section>
+    <button type="button" data-station-back hidden>Back to synthesizer</button>
+    <p id="station-thought" role="status" aria-atomic="true" hidden></p>
+  </dialog>
+  <dialog id="clarence-call" aria-label="Phone call from Clarence">
+    <canvas id="clarence-phone" width="52" height="84" aria-hidden="true"></canvas>
+    <p role="status" aria-atomic="true"></p>
+    <button type="button" data-answer-call autofocus>Answer phone</button>
+    <form method="dialog"><button data-skip-call hidden>Skip call</button></form>
+  </dialog>
+  <dialog id="basement-poster" class="interaction" aria-labelledby="basement-poster-title">
+    <article class="basement-pattern-sheet">
+      <h2 id="basement-poster-title">Rhythm pattern</h2>
+      <div id="basement-poster-pattern"></div>
+    </article>
+    <form method="dialog"><button autofocus>Close</button></form>
+  </dialog>
+  <dialog id="acid-panel" aria-labelledby="acid-title">
+    <div class="acid-header">
+      <h2 id="acid-title">BRUS <span>/ ACID RESEARCH</span></h2>
+      <button type="button" data-acid-close>Return to room</button>
+    </div>
+    <div class="acid-controls">
+      <fieldset class="acid-wave">
+        <legend>Waveform</legend>
+        <button type="button" data-wave="saw" aria-pressed="true">Saw</button>
+        <button type="button" data-wave="square" aria-pressed="false">Square</button>
+      </fieldset>
+      <label class="acid-dial">Cutoff<span class="acid-knob" aria-hidden="true"></span>
+        <input type="range" min="0" max="100" value="34" data-parameter="cutoff">
+      </label>
+      <label class="acid-dial">Resonance<span class="acid-knob" aria-hidden="true"></span>
+        <input type="range" min="0" max="100" value="25" data-parameter="resonance">
+      </label>
+      <div class="acid-monitor">
+        <canvas id="acid-scope" width="216" height="70" aria-label="Live synth output"></canvas>
+        <label>Signal <meter min="0" max="1" value="0" id="acid-signal"></meter></label>
+      </div>
+    </div>
+    <div class="station-bezel"><div id="acid-steps" class="station-grid" aria-label="16-step sequencer"></div></div>
+    <p class="acid-lock" role="status" aria-atomic="true"><span class="acid-lock-lamp" aria-hidden="true"></span><span id="acid-lock-message"></span></p>
+    <div class="acid-footer">
+      <button type="button" data-acid-notes>Workshop notes</button>
+      <span class="station-tempo">100 BPM</span>
+      <button type="button" data-acid-play aria-pressed="false">Play</button>
+    </div>
+  </dialog>
+  <dialog id="workshop-reading" class="interaction" aria-labelledby="workshop-clue-title">
+    <nav id="workshop-clue-tabs" aria-label="Collected clues"></nav>
+    <article class="basement-pattern-sheet" id="workshop-sheet">
+      <h2 id="workshop-clue-title"></h2>
+      <div id="workshop-clue-content"></div>
+    </article>
+    <button type="button" data-workshop-close>Close</button>
+  </dialog>
+  <dialog id="signal-locator" aria-labelledby="locator-title">
+    <div class="locator-instrument">
+      <div class="locator-head">
+        <h2 id="locator-title">BRUS / SIGNAL LOCATOR</h2>
+        <form method="dialog"><button>Close</button></form>
+      </div>
+      <div class="locator-crt">
+        <canvas width="360" height="186" role="img" aria-label="Forest map with two directional receivers and your position at the radio station"></canvas>
+        <div class="locator-status" role="status">
+          <strong data-lock-status>SEARCHING</strong>
+          <div class="locator-result" data-lock-source hidden>
+            <div>RECEIVING STATION: <b>LOCAL STATION</b></div>
+            <div>SIGNAL SOURCE: <b>LOCAL STATION</b></div>
+            <strong>SOURCE MATCHES RECEIVER</strong>
+          </div>
+        </div>
+      </div>
+      <div class="locator-receivers">
+        <div data-receiver>
+          <span>RX 01</span>
+          <div class="locator-dial" aria-hidden="true"></div>
+          <output for="bearing-1"></output>
+          <input id="bearing-1" aria-label="RX 01 bearing" type="range" min="0" max="359" step="1">
+          <meter aria-label="RX 01 signal strength" min="0" max="1"></meter>
+        </div>
+        <div data-receiver>
+          <span>RX 02</span>
+          <div class="locator-dial" aria-hidden="true"></div>
+          <output for="bearing-2"></output>
+          <input id="bearing-2" aria-label="RX 02 bearing" type="range" min="0" max="359" step="1">
+          <meter aria-label="RX 02 signal strength" min="0" max="1"></meter>
+        </div>
+      </div>
+    </div>
+    <p id="locator-thought" role="status" aria-atomic="true" hidden></p>
+  </dialog>
+  <p id="john-thought" role="status" aria-atomic="true" hidden></p>
+  <p id="voice-status" role="status" hidden></p>
+  <footer>Tap the ground to walk <span class="desktop">· WASD / arrow keys · left stick / D-pad</span></footer>
+</main>
+<div id="hatch-blackout" role="region" aria-label="Entered the hatch" tabindex="-1" hidden></div>
+</body>
+</html>
